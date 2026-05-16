@@ -1,98 +1,111 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { SafeAreaView, StyleSheet, StatusBar, View, Text, TouchableOpacity, ScrollView } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+// Importamos los tres ejercicios
+import Ejercicio1 from '../ejercicios/Ejercicio1';
+import Ejercicio2 from '../ejercicios/Ejercicio2';
+import Ejercicio3 from '../ejercicios/Ejercicio3';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function Index() {
+  // Estado para controlar qué ejercicio se muestra (1, 2 o 3)
+  // Por defecto iniciamos en el 1
+  const [ejercicioVisible, setEjercicioVisible] = useState(1);
+
+  // Función para renderizar el componente seleccionado
+  const renderizarEjercicio = () => {
+    switch (ejercicioVisible) {
+      case 1: return <Ejercicio1 />;
+      case 2: return <Ejercicio2 />;
+      case 3: return <Ejercicio3 />;
+      default: return <Ejercicio1 />;
+    }
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" />
+      
+      {/* PANEL DE CONTROL / NAVEGACIÓN */}
+      <View style={styles.navBar}>
+        <Text style={styles.navTitle}>LABORATORIO REACT NATIVE</Text>
+        <View style={styles.buttonContainer}>
+          
+          <TouchableOpacity 
+            style={[styles.navButton, ejercicioVisible === 1 && styles.activeButton]} 
+            onPress={() => setEjercicioVisible(1)}
+          >
+            <Text style={styles.navButtonText}>Desafío 1</Text>
+          </TouchableOpacity>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+          <TouchableOpacity 
+            style={[styles.navButton, ejercicioVisible === 2 && styles.activeButton]} 
+            onPress={() => setEjercicioVisible(2)}
+          >
+            <Text style={styles.navButtonText}>Desafío 2</Text>
+          </TouchableOpacity>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+          <TouchableOpacity 
+            style={[styles.navButton, ejercicioVisible === 3 && styles.activeButton]} 
+            onPress={() => setEjercicioVisible(3)}
+          >
+            <Text style={styles.navButtonText}>Desafío 3</Text>
+          </TouchableOpacity>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        </View>
+      </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+      {/* ÁREA DE CONTENIDO DINÁMICO */}
+      <View style={styles.content}>
+        {renderizarEjercicio()}
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: '#121212',
+  },
+  navBar: {
+    paddingTop: 20,
+    paddingBottom: 15,
+    backgroundColor: '#1e1e1e',
+    borderBottomWidth: 1,
+    borderColor: '#333',
+    alignItems: 'center',
+  },
+  navTitle: {
+    color: '#03dac6',
+    fontSize: 12,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+    marginBottom: 15,
+  },
+  buttonContainer: {
     flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    paddingHorizontal: 10,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+  navButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 15,
+    borderRadius: 8,
+    backgroundColor: '#2c2c2c',
+    borderWidth: 1,
+    borderColor: '#444',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  activeButton: {
+    backgroundColor: '#bb86fc', // Color morado cuando está seleccionado
+    borderColor: '#bb86fc',
   },
-  title: {
-    textAlign: 'center',
+  navButtonText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  content: {
+    flex: 1, // Ocupa el resto de la pantalla
   },
 });
